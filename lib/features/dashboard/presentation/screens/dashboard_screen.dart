@@ -30,6 +30,7 @@ class DashboardScreen extends ConsumerWidget {
 
     return AppShellScaffold(
       title: 'JamPlus',
+      showLogo: true,
       actions: [
         IconButton(
           tooltip: 'Pengaturan',

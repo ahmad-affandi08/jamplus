@@ -11,6 +11,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../core/formatting/date_time_formatter.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_error_state.dart';
+import '../../../../core/widgets/app_illustration.dart';
 import '../../../../core/widgets/app_loading_indicator.dart';
 import '../../../../core/widgets/month_picker.dart';
 import '../../../../shared/presentation/app_shell.dart';
@@ -76,6 +77,9 @@ class OvertimeHistoryScreen extends ConsumerWidget {
                     .trim()
                     .isNotEmpty;
                 return AppEmptyState(
+                  illustration: isSearching
+                      ? AppIllustrationType.searchEmpty
+                      : AppIllustrationType.emptyOvertime,
                   title: isSearching
                       ? 'Tidak ada catatan yang cocok'
                       : 'Belum ada catatan di bulan ini',

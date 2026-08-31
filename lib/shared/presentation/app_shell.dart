@@ -7,6 +7,7 @@ import '../../app/theme/app_spacing.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/overtime/presentation/screens/overtime_history_screen.dart';
 import '../../features/reports/presentation/screens/reports_screen.dart';
+import 'widgets/jamplus_mark.dart';
 
 final StateProvider<int> appShellTabIndexProvider = StateProvider<int>(
   (Ref ref) => 0,
@@ -75,17 +76,32 @@ class AppShellScaffold extends StatelessWidget {
     required this.title,
     required this.body,
     this.actions,
+    this.showLogo = false,
   });
 
   final String title;
   final Widget body;
   final List<Widget>? actions;
+  final bool showLogo;
 
   @override
   Widget build(BuildContext context) {
     return CustomScrollView(
       slivers: [
-        SliverAppBar(title: Text(title), floating: true, actions: actions),
+        SliverAppBar(
+          title: showLogo
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const JamPlusMark(size: 26),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(title),
+                  ],
+                )
+              : Text(title),
+          floating: true,
+          actions: actions,
+        ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.pageHorizontalPhone,

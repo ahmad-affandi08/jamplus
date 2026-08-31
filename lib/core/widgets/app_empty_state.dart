@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_typography.dart';
+import 'app_illustration.dart';
 
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
@@ -11,14 +12,14 @@ class AppEmptyState extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
-    this.icon = Icons.event_note_rounded,
+    this.illustration = AppIllustrationType.emptyOvertime,
   });
 
   final String title;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
-  final IconData icon;
+  final AppIllustrationType illustration;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +29,7 @@ class AppEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 40, color: colors.textSecondary),
+          AppIllustration(type: illustration, size: 96),
           const SizedBox(height: AppSpacing.lg),
           Text(
             title,
