@@ -5,5 +5,4 @@ class RouteNames {
   static const String addOvertime = '/tambah-lembur';
   static const String editOvertime = '/ubah-lembur';
   static const String overtimeDetail = '/detail-lembur';
-  static const String settings = '/pengaturan';
 }

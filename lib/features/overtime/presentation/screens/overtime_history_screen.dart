@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/dependencies.dart';
-import '../../../../app/routing/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
@@ -44,13 +43,6 @@ class OvertimeHistoryScreen extends ConsumerWidget {
 
     return AppShellScaffold(
       title: 'Riwayat',
-      actions: [
-        IconButton(
-          tooltip: 'Pengaturan',
-          icon: const Icon(Icons.settings_rounded),
-          onPressed: () => Navigator.of(context).pushNamed(RouteNames.settings),
-        ),
-      ],
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

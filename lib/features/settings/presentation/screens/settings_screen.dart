@@ -8,6 +8,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../core/formatting/currency_formatter.dart';
 import '../../../../core/widgets/app_error_state.dart';
 import '../../../../core/widgets/app_loading_indicator.dart';
+import '../../../../shared/presentation/app_shell.dart';
 import '../../../../shared/presentation/widgets/jamplus_mark.dart';
 import '../../application/models/settings_form_state.dart';
 import '../../domain/entities/rate_policy.dart';
@@ -88,157 +89,149 @@ class SettingsScreen extends ConsumerWidget {
       }
     });
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Pengaturan')),
+    return AppShellScaffold(
+      title: 'Pengaturan',
       body: state.isLoading
           ? const Center(child: AppLoadingIndicator(size: 32))
           : state.policy == null
           ? AppErrorState(message: state.errorMessage ?? 'Terjadi kesalahan.')
-          : SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.pageHorizontalPhone,
-                AppSpacing.lg,
-                AppSpacing.pageHorizontalPhone,
-                AppSpacing.xl,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Tarif per jam',
-                    style: AppTypography.title(colors.textPrimary),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Tarif per jam',
+                  style: AppTypography.title(colors.textPrimary),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _CurrencyField(
+                  label: 'Tarif normal',
+                  value: state.policy!.normalRate,
+                  onChanged: controller.updateNormalRate,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _CurrencyField(
+                  label: 'Tarif tinggi',
+                  value: state.policy!.highRate,
+                  onChanged: controller.updateHighRate,
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Text(
+                  'Hari kerja (Senin–Jumat)',
+                  style: AppTypography.title(colors.textPrimary),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _TimeField(
+                  label: 'Jam pagi mulai',
+                  minuteOfDay: state.policy!.weekdayMorningStart,
+                  onTap: (int minute) => _pickTime(
+                    context,
+                    state.policy!.weekdayMorningStart,
+                    controller.updateWeekdayMorningStart,
                   ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _TimeField(
+                  label: 'Jam pagi selesai',
+                  minuteOfDay: state.policy!.weekdayMorningEnd,
+                  onTap: (int minute) => _pickTime(
+                    context,
+                    state.policy!.weekdayMorningEnd,
+                    controller.updateWeekdayMorningEnd,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _TimeField(
+                  label: 'Jam lembur sore mulai',
+                  minuteOfDay: state.policy!.weekdayEveningStart,
+                  onTap: (int minute) => _pickTime(
+                    context,
+                    state.policy!.weekdayEveningStart,
+                    controller.updateWeekdayEveningStart,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Text('Sabtu', style: AppTypography.title(colors.textPrimary)),
+                const SizedBox(height: AppSpacing.sm),
+                _TimeField(
+                  label: 'Jam lembur mulai',
+                  minuteOfDay: state.policy!.saturdayStart,
+                  onTap: (int minute) => _pickTime(
+                    context,
+                    state.policy!.saturdayStart,
+                    controller.updateSaturdayStart,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Text(
+                  'Tarif tinggi (malam)',
+                  style: AppTypography.title(colors.textPrimary),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  'Berlaku untuk Senin–Jumat dan Sabtu setelah waktu ini.',
+                  style: AppTypography.bodySmall(colors.textSecondary),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _TimeField(
+                  label: 'Jam mulai tarif tinggi',
+                  minuteOfDay: state.policy!.highRateStart,
+                  onTap: (int minute) => _pickTime(
+                    context,
+                    state.policy!.highRateStart,
+                    controller.updateHighRateStart,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Text(
+                  'Perhitungan',
+                  style: AppTypography.title(colors.textPrimary),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  state.policy!.roundingMode.label,
+                  style: AppTypography.bodySmall(colors.textSecondary),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Text(
+                      _buildSummary(state.policy!),
+                      style: AppTypography.bodySmall(colors.textSecondary),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Perubahan hanya berlaku untuk catatan baru.',
+                  style: AppTypography.caption(colors.textSecondary),
+                ),
+                if (state.errorMessage != null) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  _CurrencyField(
-                    label: 'Tarif normal',
-                    value: state.policy!.normalRate,
-                    onChanged: controller.updateNormalRate,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _CurrencyField(
-                    label: 'Tarif tinggi',
-                    value: state.policy!.highRate,
-                    onChanged: controller.updateHighRate,
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
                   Text(
-                    'Hari kerja (Senin–Jumat)',
-                    style: AppTypography.title(colors.textPrimary),
+                    state.errorMessage!,
+                    style: AppTypography.bodySmall(colors.error),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  _TimeField(
-                    label: 'Jam pagi mulai',
-                    minuteOfDay: state.policy!.weekdayMorningStart,
-                    onTap: (int minute) => _pickTime(
-                      context,
-                      state.policy!.weekdayMorningStart,
-                      controller.updateWeekdayMorningStart,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _TimeField(
-                    label: 'Jam pagi selesai',
-                    minuteOfDay: state.policy!.weekdayMorningEnd,
-                    onTap: (int minute) => _pickTime(
-                      context,
-                      state.policy!.weekdayMorningEnd,
-                      controller.updateWeekdayMorningEnd,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _TimeField(
-                    label: 'Jam lembur sore mulai',
-                    minuteOfDay: state.policy!.weekdayEveningStart,
-                    onTap: (int minute) => _pickTime(
-                      context,
-                      state.policy!.weekdayEveningStart,
-                      controller.updateWeekdayEveningStart,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text('Sabtu', style: AppTypography.title(colors.textPrimary)),
-                  const SizedBox(height: AppSpacing.sm),
-                  _TimeField(
-                    label: 'Jam lembur mulai',
-                    minuteOfDay: state.policy!.saturdayStart,
-                    onTap: (int minute) => _pickTime(
-                      context,
-                      state.policy!.saturdayStart,
-                      controller.updateSaturdayStart,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text(
-                    'Tarif tinggi (malam)',
-                    style: AppTypography.title(colors.textPrimary),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    'Berlaku untuk Senin–Jumat dan Sabtu setelah waktu ini.',
-                    style: AppTypography.bodySmall(colors.textSecondary),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  _TimeField(
-                    label: 'Jam mulai tarif tinggi',
-                    minuteOfDay: state.policy!.highRateStart,
-                    onTap: (int minute) => _pickTime(
-                      context,
-                      state.policy!.highRateStart,
-                      controller.updateHighRateStart,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text(
-                    'Perhitungan',
-                    style: AppTypography.title(colors.textPrimary),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    state.policy!.roundingMode.label,
-                    style: AppTypography.bodySmall(colors.textSecondary),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      child: Text(
-                        _buildSummary(state.policy!),
-                        style: AppTypography.bodySmall(colors.textSecondary),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    'Perubahan hanya berlaku untuk catatan baru.',
-                    style: AppTypography.caption(colors.textSecondary),
-                  ),
-                  if (state.errorMessage != null) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      state.errorMessage!,
-                      style: AppTypography.bodySmall(colors.error),
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.xl),
-                  FilledButton(
-                    onPressed: state.isSaving ? null : () => controller.save(),
-                    child: state.isSaving
-                        ? const AppLoadingIndicator(size: 20)
-                        : const Text('Simpan aturan'),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  OutlinedButton(
-                    onPressed: state.isSaving
-                        ? null
-                        : () => _confirmReset(context, ref),
-                    child: const Text('Kembalikan aturan bawaan'),
-                  ),
-                  const SizedBox(height: AppSpacing.xxl),
-                  const Divider(),
-                  const SizedBox(height: AppSpacing.lg),
-                  const Center(child: _AboutSection()),
                 ],
-              ),
+                const SizedBox(height: AppSpacing.xl),
+                FilledButton(
+                  onPressed: state.isSaving ? null : () => controller.save(),
+                  child: state.isSaving
+                      ? const AppLoadingIndicator(size: 20)
+                      : const Text('Simpan aturan'),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                OutlinedButton(
+                  onPressed: state.isSaving
+                      ? null
+                      : () => _confirmReset(context, ref),
+                  child: const Text('Kembalikan aturan bawaan'),
+                ),
+                const SizedBox(height: AppSpacing.xxl),
+                const Divider(),
+                const SizedBox(height: AppSpacing.lg),
+                const Center(child: _AboutSection()),
+              ],
             ),
     );
   }

@@ -31,6 +31,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
+      fontFamily: 'Poppins',
       scaffoldBackgroundColor: colors.background,
       extensions: [AppColorsExtension(colors)],
       cardTheme: CardThemeData(
