@@ -165,6 +165,7 @@ class AppShellScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppColors colors = context.appColors;
     return CustomScrollView(
       slivers: [
         SliverAppBar(
@@ -172,7 +173,7 @@ class AppShellScaffold extends StatelessWidget {
               ? Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const JamPlusMark(size: 26),
+                    JamPlusMark(size: 26, color: colors.onPrimary),
                     const SizedBox(width: AppSpacing.sm),
                     Text(title),
                   ],
