@@ -35,3 +35,13 @@ lib/
 ```
 
 Mesin perhitungan lembur (`OvertimeCalculator`) adalah Dart murni tanpa dependensi Flutter/SQLite, diuji lengkap terhadap seluruh contoh dan kriteria penerimaan pada `PRD.md` di `test/features/overtime/domain/overtime_calculator_test.dart`.
+
+## Continuous Integration
+
+Setiap push dan pull request otomatis diperiksa oleh GitHub Actions (`.github/workflows/build-apk.yml`): `dart format`, `flutter analyze`, `flutter test`, lalu `flutter build apk --release`. APK hasil build dapat diunduh dari tab **Actions** pada setiap run, di bagian **Artifacts** (`jamplus-release-apk`).
+
+APK ini masih ditandatangani dengan debug key bawaan Flutter (belum ada keystore rilis), jadi cocok untuk pengujian internal tetapi belum siap diunggah ke Play Store.
+
+## Pengembang
+
+Dikembangkan oleh **Ahmad Affandi Sikumbang**.

@@ -8,6 +8,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../core/formatting/currency_formatter.dart';
 import '../../../../core/widgets/app_error_state.dart';
 import '../../../../core/widgets/app_loading_indicator.dart';
+import '../../../../shared/presentation/widgets/jamplus_mark.dart';
 import '../../application/models/settings_form_state.dart';
 import '../../domain/entities/rate_policy.dart';
 import '../controllers/settings_controller.dart';
@@ -232,6 +233,10 @@ class SettingsScreen extends ConsumerWidget {
                         : () => _confirmReset(context, ref),
                     child: const Text('Kembalikan aturan bawaan'),
                   ),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const Divider(),
+                  const SizedBox(height: AppSpacing.lg),
+                  const Center(child: _AboutSection()),
                 ],
               ),
             ),
@@ -369,6 +374,36 @@ class _TimeField extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AboutSection extends StatelessWidget {
+  const _AboutSection();
+
+  static const String _appVersion = '1.0.0';
+  static const String _developerName = 'Ahmad Affandi Sikumbang';
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColors colors = context.appColors;
+    return Column(
+      children: [
+        const JamPlusLogo(size: 56),
+        const SizedBox(height: AppSpacing.sm),
+        Text('JamPlus', style: AppTypography.label(colors.textPrimary)),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'Versi $_appVersion',
+          style: AppTypography.caption(colors.textSecondary),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'Dikembangkan oleh $_developerName',
+          textAlign: TextAlign.center,
+          style: AppTypography.caption(colors.textSecondary),
         ),
       ],
     );
