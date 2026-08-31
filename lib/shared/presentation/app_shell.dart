@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/dependencies.dart';
-import '../../app/routing/route_names.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_typography.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
+import '../../features/overtime/domain/entities/active_overtime_session.dart';
+import '../../features/overtime/presentation/controllers/active_session_controller.dart';
 import '../../features/overtime/presentation/screens/overtime_history_screen.dart';
+import '../../features/overtime/presentation/widgets/active_session_actions.dart';
+import '../../features/overtime/presentation/widgets/start_session_sheet.dart';
 import '../../features/reports/presentation/screens/reports_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import 'widgets/jamplus_mark.dart';
@@ -26,23 +28,14 @@ class AppShell extends ConsumerWidget {
     SettingsScreen(),
   ];
 
-  Future<void> _openAddOvertime(BuildContext context, WidgetRef ref) async {
-    final Object? result = await Navigator.of(context)
-        .pushNamed(RouteNames.addOvertime);
-    if (result != true) {
-      return;
-    }
-    notifyOvertimeDataChanged(ref);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Catatan lembur sudah disimpan.')),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final AppColors colors = context.appColors;
     final int selectedIndex = ref.watch(appShellTabIndexProvider);
+    final ActiveOvertimeSession? session = ref
+        .watch(activeSessionControllerProvider)
+        .valueOrNull;
+    final bool hasActiveSession = session != null;
 
     void selectTab(int index) {
       ref.read(appShellTabIndexProvider.notifier).state = index;
@@ -53,9 +46,12 @@ class AppShell extends ConsumerWidget {
         child: IndexedStack(index: selectedIndex, children: _tabs),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _openAddOvertime(context, ref),
-        tooltip: 'Tambah lembur',
-        child: const Icon(Icons.add_rounded),
+        onPressed: () => hasActiveSession
+            ? finishActiveOvertimeSession(context, ref)
+            : showAddOvertimeOptions(context, ref),
+        tooltip: hasActiveSession ? 'Selesaikan lembur' : 'Tambah lembur',
+        backgroundColor: hasActiveSession ? colors.warning : null,
+        child: Icon(hasActiveSession ? Icons.stop_rounded : Icons.add_rounded),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: BottomAppBar(

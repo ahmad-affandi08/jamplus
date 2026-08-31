@@ -11,6 +11,9 @@ import '../../../../core/widgets/app_error_state.dart';
 import '../../../../core/widgets/app_loading_indicator.dart';
 import '../../../../core/widgets/month_picker.dart';
 import '../../../../shared/presentation/app_shell.dart';
+import '../../../overtime/domain/entities/active_overtime_session.dart';
+import '../../../overtime/presentation/controllers/active_session_controller.dart';
+import '../../../overtime/presentation/widgets/active_session_banner.dart';
 import '../../../overtime/presentation/widgets/overtime_card.dart';
 import '../../application/models/dashboard_summary.dart';
 import '../controllers/dashboard_controller.dart';
@@ -26,6 +29,9 @@ class DashboardScreen extends ConsumerWidget {
     );
     final DateTime selectedMonth = ref.watch(selectedDashboardMonthProvider);
     final AppClock clock = ref.watch(appClockProvider);
+    final ActiveOvertimeSession? activeSession = ref
+        .watch(activeSessionControllerProvider)
+        .valueOrNull;
 
     return AppShellScaffold(
       title: 'JamPlus',
@@ -33,6 +39,10 @@ class DashboardScreen extends ConsumerWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (activeSession != null) ...[
+            ActiveSessionBanner(session: activeSession),
+            const SizedBox(height: AppSpacing.lg),
+          ],
           MonthPicker(
             selectedMonth: selectedMonth,
             clock: clock,

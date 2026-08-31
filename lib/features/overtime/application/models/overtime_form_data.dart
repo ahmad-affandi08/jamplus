@@ -9,6 +9,7 @@ import '../../domain/services/overtime_calculation_result.dart';
 class OvertimeFormState {
   const OvertimeFormState({
     this.entryId,
+    this.isFromActiveSession = false,
     this.description = '',
     this.notes = '',
     required this.selectedDate,
@@ -26,6 +27,7 @@ class OvertimeFormState {
   });
 
   final int? entryId;
+  final bool isFromActiveSession;
   final String description;
   final String notes;
   final DateTime selectedDate;
@@ -97,6 +99,7 @@ class OvertimeFormState {
   }) {
     return OvertimeFormState(
       entryId: entryId,
+      isFromActiveSession: isFromActiveSession,
       description: description ?? this.description,
       notes: notes ?? this.notes,
       selectedDate: selectedDate ?? this.selectedDate,

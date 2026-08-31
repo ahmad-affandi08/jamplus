@@ -26,6 +26,11 @@ class AppRouter {
               OvertimeFormScreen(entryId: settings.arguments! as int),
           settings: settings,
         );
+      case RouteNames.finishOvertime:
+        return MaterialPageRoute(
+          builder: (_) => const OvertimeFormScreen(fromActiveSession: true),
+          settings: settings,
+        );
       case RouteNames.overtimeDetail:
         return MaterialPageRoute(
           builder: (_) =>

@@ -4,13 +4,18 @@ import '../core/database/app_database.dart';
 import '../core/time/app_clock.dart';
 import '../features/dashboard/application/use_cases/get_dashboard_summary.dart';
 import '../features/overtime/application/use_cases/calculate_overtime.dart';
+import '../features/overtime/application/use_cases/cancel_overtime_session.dart';
 import '../features/overtime/application/use_cases/delete_overtime.dart';
+import '../features/overtime/application/use_cases/get_active_overtime_session.dart';
 import '../features/overtime/application/use_cases/get_overtime_detail.dart';
 import '../features/overtime/application/use_cases/resolve_overtime_policy.dart';
 import '../features/overtime/application/use_cases/save_overtime.dart';
+import '../features/overtime/application/use_cases/start_overtime_session.dart';
 import '../features/overtime/application/use_cases/watch_overtime_history.dart';
 import '../features/overtime/data/data_sources/overtime_local_data_source.dart';
+import '../features/overtime/data/repositories/shared_preferences_active_session_repository.dart';
 import '../features/overtime/data/repositories/sqlite_overtime_repository.dart';
+import '../features/overtime/domain/repositories/active_session_repository.dart';
 import '../features/overtime/domain/repositories/overtime_repository.dart';
 import '../features/reports/application/use_cases/export_monthly_report_csv.dart';
 import '../features/reports/application/use_cases/get_monthly_report.dart';
@@ -144,4 +149,29 @@ final Provider<SaveRatePolicy> saveRatePolicyProvider =
 final Provider<ResetRatePolicy> resetRatePolicyProvider =
     Provider<ResetRatePolicy>((Ref ref) {
       return ResetRatePolicy(ref.watch(ratePolicyRepositoryProvider));
+    });
+
+final Provider<ActiveSessionRepository> activeSessionRepositoryProvider =
+    Provider<ActiveSessionRepository>(
+      (Ref ref) => const SharedPreferencesActiveSessionRepository(),
+    );
+
+final Provider<StartOvertimeSession> startOvertimeSessionProvider =
+    Provider<StartOvertimeSession>((Ref ref) {
+      return StartOvertimeSession(
+        repository: ref.watch(activeSessionRepositoryProvider),
+        clock: ref.watch(appClockProvider),
+      );
+    });
+
+final Provider<GetActiveOvertimeSession> getActiveOvertimeSessionProvider =
+    Provider<GetActiveOvertimeSession>((Ref ref) {
+      return GetActiveOvertimeSession(
+        ref.watch(activeSessionRepositoryProvider),
+      );
+    });
+
+final Provider<CancelOvertimeSession> cancelOvertimeSessionProvider =
+    Provider<CancelOvertimeSession>((Ref ref) {
+      return CancelOvertimeSession(ref.watch(activeSessionRepositoryProvider));
     });

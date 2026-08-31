@@ -2,74 +2,90 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../../../app/dependencies.dart';
 import '../../../../core/time/app_clock.dart';
+import '../../application/models/overtime_form_args.dart';
 import '../../application/models/overtime_form_data.dart';
 import '../../application/models/save_overtime_result.dart';
 import '../../application/use_cases/calculate_overtime.dart';
+import '../../application/use_cases/get_active_overtime_session.dart';
 import '../../application/use_cases/get_overtime_detail.dart';
 import '../../application/use_cases/resolve_overtime_policy.dart';
 import '../../application/use_cases/save_overtime.dart';
 import '../../application/validators/overtime_form_validator.dart';
+import '../../domain/entities/active_overtime_session.dart';
 import '../../domain/entities/overtime_entry.dart';
 import '../../domain/services/overtime_calculation_exception.dart';
 
 final StateNotifierProviderFamily<
   OvertimeFormController,
   OvertimeFormState,
-  int?
+  OvertimeFormArgs
 >
 overtimeFormControllerProvider =
     StateNotifierProvider.family<
       OvertimeFormController,
       OvertimeFormState,
-      int?
-    >((Ref ref, int? entryId) {
+      OvertimeFormArgs
+    >((Ref ref, OvertimeFormArgs args) {
       return OvertimeFormController(
-        entryId: entryId,
+        args: args,
         clock: ref.watch(appClockProvider),
         resolvePolicy: ref.watch(resolveOvertimePolicyProvider),
         calculate: ref.watch(calculateOvertimeProvider),
         saveOvertime: ref.watch(saveOvertimeProvider),
         getDetail: ref.watch(getOvertimeDetailProvider),
+        getActiveSession: ref.watch(getActiveOvertimeSessionProvider),
       );
     });
 
 class OvertimeFormController extends StateNotifier<OvertimeFormState> {
   OvertimeFormController({
-    required this.entryId,
+    required this.args,
     required AppClock clock,
     required ResolveOvertimePolicy resolvePolicy,
     required CalculateOvertime calculate,
     required SaveOvertime saveOvertime,
     required GetOvertimeDetail getDetail,
-  }) : _resolvePolicy = resolvePolicy,
+    required GetActiveOvertimeSession getActiveSession,
+  }) : _clock = clock,
+       _resolvePolicy = resolvePolicy,
        _calculate = calculate,
        _saveOvertime = saveOvertime,
        _getDetail = getDetail,
-       super(_initialState(entryId, clock)) {
+       _getActiveSession = getActiveSession,
+       super(_initialState(args, clock)) {
     unawaited(_bootstrap());
   }
 
-  final int? entryId;
+  final OvertimeFormArgs args;
+  final AppClock _clock;
   final ResolveOvertimePolicy _resolvePolicy;
   final CalculateOvertime _calculate;
   final SaveOvertime _saveOvertime;
   final GetOvertimeDetail _getDetail;
+  final GetActiveOvertimeSession _getActiveSession;
 
-  static OvertimeFormState _initialState(int? entryId, AppClock clock) {
+  int? get entryId => args.entryId;
+
+  static OvertimeFormState _initialState(
+    OvertimeFormArgs args,
+    AppClock clock,
+  ) {
     final DateTime now = clock.now();
     final DateTime today = DateTime(now.year, now.month, now.day);
     final TimeOfDay suggested =
         _suggestedStartTime(today.weekday) ??
         TimeOfDay(hour: now.hour, minute: now.minute);
     return OvertimeFormState(
-      entryId: entryId,
+      entryId: args.entryId,
+      isFromActiveSession: args.fromActiveSession,
       selectedDate: today,
       startTime: suggested,
       endTime: suggested,
-      isLoadingInitial: entryId != null,
+      isLoadingInitial: args.entryId != null || args.fromActiveSession,
     );
   }
 
@@ -84,53 +100,94 @@ class OvertimeFormController extends StateNotifier<OvertimeFormState> {
   }
 
   Future<void> _bootstrap() async {
-    if (entryId != null) {
-      try {
-        final OvertimeEntry? entry = await _getDetail(entryId!);
-        if (!mounted) {
-          return;
-        }
-        if (entry == null) {
-          state = state.copyWith(
-            isLoadingInitial: false,
-            loadError: 'Catatan tidak ditemukan.',
-          );
-          return;
-        }
-        state = state.copyWith(
-          description: entry.description,
-          notes: entry.notes ?? '',
-          selectedDate: DateTime(
-            entry.startAt.year,
-            entry.startAt.month,
-            entry.startAt.day,
-          ),
-          startTime: TimeOfDay(
-            hour: entry.startAt.hour,
-            minute: entry.startAt.minute,
-          ),
-          endTime: TimeOfDay(
-            hour: entry.endAt.hour,
-            minute: entry.endAt.minute,
-          ),
-          isLoadingInitial: false,
-        );
-      } catch (_) {
-        if (!mounted) {
-          return;
-        }
-        state = state.copyWith(
-          isLoadingInitial: false,
-          loadError: 'Catatan belum dapat dibuka.',
-        );
-        return;
-      }
+    if (args.entryId != null) {
+      await _bootstrapFromExistingEntry(args.entryId!);
+    } else if (args.fromActiveSession) {
+      await _bootstrapFromActiveSession();
     }
     await _resolvePreviewPolicy();
   }
 
+  Future<void> _bootstrapFromExistingEntry(int entryId) async {
+    try {
+      final OvertimeEntry? entry = await _getDetail(entryId);
+      if (!mounted) {
+        return;
+      }
+      if (entry == null) {
+        state = state.copyWith(
+          isLoadingInitial: false,
+          loadError: 'Catatan tidak ditemukan.',
+        );
+        return;
+      }
+      state = state.copyWith(
+        description: entry.description,
+        notes: entry.notes ?? '',
+        selectedDate: DateTime(
+          entry.startAt.year,
+          entry.startAt.month,
+          entry.startAt.day,
+        ),
+        startTime: TimeOfDay(
+          hour: entry.startAt.hour,
+          minute: entry.startAt.minute,
+        ),
+        endTime: TimeOfDay(hour: entry.endAt.hour, minute: entry.endAt.minute),
+        isLoadingInitial: false,
+      );
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      state = state.copyWith(
+        isLoadingInitial: false,
+        loadError: 'Catatan belum dapat dibuka.',
+      );
+    }
+  }
+
+  Future<void> _bootstrapFromActiveSession() async {
+    try {
+      final ActiveOvertimeSession? session = await _getActiveSession();
+      if (!mounted) {
+        return;
+      }
+      if (session == null) {
+        state = state.copyWith(
+          isLoadingInitial: false,
+          loadError: 'Sesi lembur yang sedang berjalan tidak ditemukan.',
+        );
+        return;
+      }
+      final tz.TZDateTime finishedAt = _clock.now();
+      state = state.copyWith(
+        description: session.description,
+        selectedDate: DateTime(
+          session.startAt.year,
+          session.startAt.month,
+          session.startAt.day,
+        ),
+        startTime: TimeOfDay(
+          hour: session.startAt.hour,
+          minute: session.startAt.minute,
+        ),
+        endTime: TimeOfDay(hour: finishedAt.hour, minute: finishedAt.minute),
+        isLoadingInitial: false,
+      );
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      state = state.copyWith(
+        isLoadingInitial: false,
+        loadError: 'Sesi lembur belum dapat dimuat.',
+      );
+    }
+  }
+
   Future<void> _resolvePreviewPolicy() async {
-    final policy = await _resolvePolicy(existingEntryId: entryId);
+    final policy = await _resolvePolicy(existingEntryId: args.entryId);
     if (!mounted) {
       return;
     }
@@ -206,7 +263,7 @@ class OvertimeFormController extends StateNotifier<OvertimeFormState> {
     try {
       final SaveOvertimeResult result = await _saveOvertime(
         SaveOvertimeParams(
-          id: entryId,
+          id: args.entryId,
           description: state.description,
           notes: state.notes,
           startAt: state.startAt,

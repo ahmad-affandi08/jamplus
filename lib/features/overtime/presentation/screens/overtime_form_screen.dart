@@ -7,6 +7,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../core/formatting/date_time_formatter.dart';
 import '../../../../core/widgets/app_error_state.dart';
 import '../../../../core/widgets/app_loading_indicator.dart';
+import '../../application/models/overtime_form_args.dart';
 import '../../application/models/overtime_form_data.dart';
 import '../../domain/entities/overtime_entry.dart';
 import '../controllers/overtime_form_controller.dart';
@@ -14,9 +15,14 @@ import '../widgets/overtime_result_card.dart';
 import '../widgets/time_range_fields.dart';
 
 class OvertimeFormScreen extends ConsumerStatefulWidget {
-  const OvertimeFormScreen({super.key, this.entryId});
+  const OvertimeFormScreen({
+    super.key,
+    this.entryId,
+    this.fromActiveSession = false,
+  });
 
   final int? entryId;
+  final bool fromActiveSession;
 
   @override
   ConsumerState<OvertimeFormScreen> createState() => _OvertimeFormScreenState();
@@ -25,11 +31,16 @@ class OvertimeFormScreen extends ConsumerStatefulWidget {
 class _OvertimeFormScreenState extends ConsumerState<OvertimeFormScreen> {
   late final TextEditingController _descriptionController;
   late final TextEditingController _notesController;
+  late final OvertimeFormArgs _args;
   bool _controllersSynced = false;
 
   @override
   void initState() {
     super.initState();
+    _args = OvertimeFormArgs(
+      entryId: widget.entryId,
+      fromActiveSession: widget.fromActiveSession,
+    );
     _descriptionController = TextEditingController();
     _notesController = TextEditingController();
   }
@@ -46,9 +57,15 @@ class _OvertimeFormScreenState extends ConsumerState<OvertimeFormScreen> {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Buang perubahan?'),
-          content: const Text(
-            'Catatan yang belum disimpan akan hilang jika kamu keluar sekarang.',
+          title: Text(
+            widget.fromActiveSession
+                ? 'Belum diselesaikan?'
+                : 'Buang perubahan?',
+          ),
+          content: Text(
+            widget.fromActiveSession
+                ? 'Lembur masih dihitung berjalan. Kamu bisa selesaikan nanti dari Beranda.'
+                : 'Catatan yang belum disimpan akan hilang jika kamu keluar sekarang.',
           ),
           actions: [
             TextButton(
@@ -57,7 +74,7 @@ class _OvertimeFormScreenState extends ConsumerState<OvertimeFormScreen> {
             ),
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Buang'),
+              child: Text(widget.fromActiveSession ? 'Keluar' : 'Buang'),
             ),
           ],
         );
@@ -157,7 +174,7 @@ class _OvertimeFormScreenState extends ConsumerState<OvertimeFormScreen> {
     final bool saved = await controller.submit();
     if (!saved) {
       final List<OvertimeEntry>? overlapping = ref
-          .read(overtimeFormControllerProvider(widget.entryId))
+          .read(overtimeFormControllerProvider(_args))
           .overlapWarning;
       if (overlapping != null && overlapping.isNotEmpty && mounted) {
         final OvertimeEntry conflict = overlapping.first;
@@ -194,10 +211,10 @@ class _OvertimeFormScreenState extends ConsumerState<OvertimeFormScreen> {
   Widget build(BuildContext context) {
     final AppColors colors = context.appColors;
     final OvertimeFormState state = ref.watch(
-      overtimeFormControllerProvider(widget.entryId),
+      overtimeFormControllerProvider(_args),
     );
     final OvertimeFormController controller = ref.read(
-      overtimeFormControllerProvider(widget.entryId).notifier,
+      overtimeFormControllerProvider(_args).notifier,
     );
 
     if (!_controllersSynced && !state.isLoadingInitial) {
@@ -206,7 +223,7 @@ class _OvertimeFormScreenState extends ConsumerState<OvertimeFormScreen> {
       _controllersSynced = true;
     }
 
-    ref.listen(overtimeFormControllerProvider(widget.entryId), (
+    ref.listen(overtimeFormControllerProvider(_args), (
       OvertimeFormState? previous,
       OvertimeFormState next,
     ) {
@@ -236,7 +253,13 @@ class _OvertimeFormScreenState extends ConsumerState<OvertimeFormScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(isEditing ? 'Ubah lembur' : 'Tambah lembur'),
+          title: Text(
+            widget.fromActiveSession
+                ? 'Selesaikan lembur'
+                : isEditing
+                ? 'Ubah lembur'
+                : 'Tambah lembur',
+          ),
         ),
         body: state.isLoadingInitial
             ? const Center(child: AppLoadingIndicator(size: 32))
@@ -327,7 +350,13 @@ class _OvertimeFormScreenState extends ConsumerState<OvertimeFormScreen> {
                           : () => _handleSubmit(controller, state),
                       child: state.isSaving
                           ? const AppLoadingIndicator(size: 20)
-                          : Text(isEditing ? 'Simpan perubahan' : 'Simpan'),
+                          : Text(
+                              widget.fromActiveSession
+                                  ? 'Selesai & simpan'
+                                  : isEditing
+                                  ? 'Simpan perubahan'
+                                  : 'Simpan',
+                            ),
                     ),
                   ],
                 ),
