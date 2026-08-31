@@ -50,11 +50,13 @@ class AppShell extends ConsumerWidget {
             ? finishActiveOvertimeSession(context, ref)
             : showAddOvertimeOptions(context, ref),
         tooltip: hasActiveSession ? 'Selesaikan lembur' : 'Tambah lembur',
-        backgroundColor: hasActiveSession ? colors.warning : null,
+        backgroundColor: hasActiveSession ? colors.warning : colors.surface,
+        foregroundColor: hasActiveSession ? colors.onPrimary : colors.primary,
         child: Icon(hasActiveSession ? Icons.stop_rounded : Icons.add_rounded),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: BottomAppBar(
+        color: colors.primary,
         shape: const CircularNotchedRectangle(),
         notchMargin: 8,
         padding: EdgeInsets.zero,
@@ -122,7 +124,9 @@ class _BottomNavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppColors colors = context.appColors;
-    final Color color = selected ? colors.primary : colors.textSecondary;
+    final Color color = selected
+        ? colors.onPrimary
+        : colors.onPrimary.withValues(alpha: 0.6);
     return Semantics(
       button: true,
       selected: selected,

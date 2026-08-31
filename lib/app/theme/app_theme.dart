@@ -34,6 +34,19 @@ class AppTheme {
       fontFamily: 'Poppins',
       scaffoldBackgroundColor: colors.background,
       extensions: [AppColorsExtension(colors)],
+      appBarTheme: AppBarTheme(
+        backgroundColor: colors.primary,
+        foregroundColor: colors.onPrimary,
+        elevation: 0,
+        centerTitle: false,
+        iconTheme: IconThemeData(color: colors.onPrimary),
+        titleTextStyle: TextStyle(
+          color: colors.onPrimary,
+          fontFamily: 'Poppins',
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       cardTheme: CardThemeData(
         color: colors.surface,
         elevation: 0,
