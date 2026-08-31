@@ -29,8 +29,14 @@ class AppShell extends ConsumerWidget {
   Future<void> _openAddOvertime(BuildContext context, WidgetRef ref) async {
     final Object? result = await Navigator.of(context)
         .pushNamed(RouteNames.addOvertime);
-    if (result == true) {
-      notifyOvertimeDataChanged(ref);
+    if (result != true) {
+      return;
+    }
+    notifyOvertimeDataChanged(ref);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Catatan lembur sudah disimpan.')),
+      );
     }
   }
 

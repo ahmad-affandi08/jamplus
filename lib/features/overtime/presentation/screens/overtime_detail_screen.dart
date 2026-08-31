@@ -15,6 +15,24 @@ import '../../domain/entities/overtime_entry.dart';
 import '../controllers/overtime_detail_controller.dart';
 import '../widgets/overtime_segment_tile.dart';
 
+Future<void> _navigateToEdit(
+  BuildContext context,
+  WidgetRef ref,
+  int entryId,
+) async {
+  final Object? result = await Navigator.of(context)
+      .pushNamed(RouteNames.editOvertime, arguments: entryId);
+  if (result != true) {
+    return;
+  }
+  notifyOvertimeDataChanged(ref);
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Perubahan lembur sudah disimpan.')),
+    );
+  }
+}
+
 class OvertimeDetailScreen extends ConsumerWidget {
   const OvertimeDetailScreen({super.key, required this.entryId});
 
@@ -79,10 +97,7 @@ class OvertimeDetailScreen extends ConsumerWidget {
                 : PopupMenuButton<String>(
                     onSelected: (String value) async {
                       if (value == 'edit') {
-                        await Navigator.of(context).pushNamed(
-                          RouteNames.editOvertime,
-                          arguments: entryId,
-                        );
+                        await _navigateToEdit(context, ref, entryId);
                       } else if (value == 'delete') {
                         await _confirmDelete(context, ref);
                       }
@@ -113,13 +128,13 @@ class OvertimeDetailScreen extends ConsumerWidget {
   }
 }
 
-class _DetailContent extends StatelessWidget {
+class _DetailContent extends ConsumerWidget {
   const _DetailContent({required this.entry});
 
   final OvertimeEntry entry;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final AppColors colors = context.appColors;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
@@ -197,10 +212,7 @@ class _DetailContent extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
           FilledButton(
-            onPressed: () {
-              Navigator.of(context)
-                  .pushNamed(RouteNames.editOvertime, arguments: entry.id);
-            },
+            onPressed: () => _navigateToEdit(context, ref, entry.id!),
             child: const Text('Ubah'),
           ),
         ],
